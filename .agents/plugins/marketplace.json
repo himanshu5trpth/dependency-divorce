@@ -1,0 +1,20 @@
+{
+  "name": "dependency-divorce",
+  "interface": {
+    "displayName": "Dependency Divorce"
+  },
+  "plugins": [
+    {
+      "name": "dependency-divorce",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

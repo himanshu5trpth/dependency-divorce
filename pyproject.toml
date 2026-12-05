@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dependency-divorce"
+version = "1.0.0"
+description = "Your dependencies moved on. So should you. Audit abandoned libraries, research better alternatives, migrate safely, and benchmark before vs after."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.11"
+authors = [
+  {name = "Himanshu Tripathi"}
+]
+keywords = ["dependencies", "migration", "codemod", "benchmark", "refactoring", "agent-skill"]
+
+[project.scripts]
+divorce = "dependency_divorce.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]

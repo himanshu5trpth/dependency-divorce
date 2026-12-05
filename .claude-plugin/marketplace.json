@@ -1,0 +1,17 @@
+{
+  "name": "dependency-divorce",
+  "owner": {
+    "name": "Himanshu Tripathi"
+  },
+  "metadata": {
+    "description": "Your dependencies moved on. So should you. Audit abandoned libraries, research better alternatives, migrate safely, and benchmark before vs after.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "dependency-divorce",
+      "source": "./",
+      "description": "Audit outdated and abandoned dependencies, research replacements, run test-gated codemods with rollback, and measure performance before vs after."
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "dependency-divorce",
+  "version": "1.0.0",
+  "description": "Your dependencies moved on. So should you. Audit outdated and abandoned libraries, research better alternatives, migrate safely without breaking tests, and benchmark before vs after.",
+  "author": {
+    "name": "Himanshu Tripathi"
+  },
+  "repository": "https://github.com/himanshu5trpth/dependency-divorce",
+  "license": "MIT",
+  "keywords": [
+    "dependencies",
+    "migration",
+    "codemod",
+    "benchmarking",
+    "refactoring",
+    "developer-tools"
+  ]
+}

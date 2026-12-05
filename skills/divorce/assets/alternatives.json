@@ -1,0 +1,365 @@
+{
+  "python": {
+    "pytz": {
+      "status": "legacy",
+      "base_risk": 72,
+      "reason": "Deprecated in favor of Python 3.9+ stdlib zoneinfo; requires non-standard .localize() and .normalize() calls.",
+      "import_names": ["pytz"],
+      "alternatives": [
+        {
+          "name": "zoneinfo",
+          "stdlib": true,
+          "difficulty": "drop-in",
+          "why": "Built into Python 3.9+ stdlib, uses IANA tzdata, and avoids pytz .localize() footguns."
+        }
+      ],
+      "api_mapping": [
+        {"before": "import pytz", "after": "from zoneinfo import ZoneInfo"},
+        {"before": "pytz.timezone('America/Chicago')", "after": "ZoneInfo('America/Chicago')"},
+        {"before": "pytz.UTC", "after": "ZoneInfo('UTC')"},
+        {"before": "tz.localize(dt)", "after": "dt.replace(tzinfo=tz)"}
+      ],
+      "caveats": ["On Windows without system tzdata, install the lightweight tzdata package."]
+    },
+    "simplejson": {
+      "status": "redundant",
+      "base_risk": 58,
+      "reason": "Python stdlib json already includes C speedups (_json) for most workloads.",
+      "import_names": ["simplejson"],
+      "alternatives": [
+        {
+          "name": "json",
+          "stdlib": true,
+          "difficulty": "drop-in",
+          "why": "Zero external dependency, built-in C extension, identical dumps/loads API."
+        },
+        {
+          "name": "orjson",
+          "stdlib": false,
+          "difficulty": "guided-codemod",
+          "why": "Rust-backed serializer 5-10x faster for high-throughput JSON workloads."
+        }
+      ],
+      "api_mapping": [
+        {"before": "import simplejson as json", "after": "import json"},
+        {"before": "simplejson.loads(s)", "after": "json.loads(s)"},
+        {"before": "simplejson.dumps(obj)", "after": "json.dumps(obj)"}
+      ],
+      "caveats": ["Check for simplejson-specific flags like use_decimal=True or namedtuple_as_object."]
+    },
+    "mock": {
+      "status": "backport-obsolete",
+      "base_risk": 84,
+      "reason": "Python 2 backport of unittest.mock; unnecessary on Python 3.3+.",
+      "import_names": ["mock"],
+      "alternatives": [
+        {
+          "name": "unittest.mock",
+          "stdlib": true,
+          "difficulty": "drop-in",
+          "why": "Built into Python stdlib with newer features and zero external install."
+        }
+      ],
+      "api_mapping": [
+        {"before": "from mock import patch, MagicMock", "after": "from unittest.mock import patch, MagicMock"},
+        {"before": "import mock", "after": "from unittest import mock"}
+      ],
+      "caveats": []
+    },
+    "optparse": {
+      "status": "deprecated-stdlib",
+      "stdlib_deprecated": true,
+      "base_risk": 76,
+      "reason": "Deprecated since Python 3.2; lacks subcommands, type annotations, and modern help formatting.",
+      "import_names": ["optparse"],
+      "alternatives": [
+        {
+          "name": "argparse",
+          "stdlib": true,
+          "difficulty": "guided-codemod",
+          "why": "Modern stdlib CLI parser with subparsers and better error messages."
+        }
+      ],
+      "api_mapping": [
+        {"before": "optparse.OptionParser()", "after": "argparse.ArgumentParser()"},
+        {"before": "parser.add_option('-f', '--file')", "after": "parser.add_argument('-f', '--file')"},
+        {"before": "opts, args = parser.parse_args()", "after": "args = parser.parse_args()"}
+      ],
+      "caveats": ["parse_args() returns a Namespace instead of a (options, args) tuple."]
+    },
+    "requests": {
+      "status": "maintenance-mode",
+      "base_risk": 46,
+      "reason": "Maintenance-only mode with no async/await or HTTP/2 support.",
+      "import_names": ["requests"],
+      "alternatives": [
+        {
+          "name": "httpx",
+          "stdlib": false,
+          "difficulty": "guided-codemod",
+          "why": "Requests-like API plus async/await, HTTP/2, strict timeouts, and full type annotations."
+        }
+      ],
+      "api_mapping": [
+        {"before": "requests.get(url)", "after": "httpx.get(url)"},
+        {"before": "requests.Session()", "after": "httpx.Client()"},
+        {"before": "requests.exceptions.RequestException", "after": "httpx.HTTPError"}
+      ],
+      "caveats": ["httpx does not follow redirects by default; pass follow_redirects=True when needed."]
+    },
+    "nose": {
+      "status": "abandoned",
+      "base_risk": 96,
+      "reason": "Unmaintained since 2015 and broken on Python 3.10+.",
+      "import_names": ["nose"],
+      "alternatives": [
+        {
+          "name": "pytest",
+          "stdlib": false,
+          "difficulty": "guided-codemod",
+          "why": "Active ecosystem standard with fixtures, parametrization, and rich assertion diffs."
+        },
+        {
+          "name": "unittest",
+          "stdlib": true,
+          "difficulty": "guided-codemod",
+          "why": "Zero-dependency built-in test runner."
+        }
+      ],
+      "api_mapping": [
+        {"before": "from nose.tools import assert_equal", "after": "assert a == b"},
+        {"before": "nosetests", "after": "pytest"}
+      ],
+      "caveats": ["Replace nose.tools decorators like @raises with pytest.raises context managers."]
+    },
+    "six": {
+      "status": "obsolete",
+      "base_risk": 82,
+      "reason": "Python 2/3 compatibility shim no longer needed after Python 2 EOL.",
+      "import_names": ["six"],
+      "alternatives": [
+        {
+          "name": "native-python3",
+          "stdlib": true,
+          "difficulty": "guided-codemod",
+          "why": "Direct Python 3 syntax removes wrapper overhead and clarifies types."
+        }
+      ],
+      "api_mapping": [
+        {"before": "six.string_types", "after": "str"},
+        {"before": "six.iteritems(d)", "after": "d.items()"},
+        {"before": "six.PY3", "after": "True"}
+      ],
+      "caveats": []
+    },
+    "toml": {
+      "status": "unmaintained",
+      "base_risk": 86,
+      "reason": "No releases since 2020; does not support TOML 1.0.",
+      "import_names": ["toml"],
+      "alternatives": [
+        {
+          "name": "tomllib",
+          "stdlib": true,
+          "difficulty": "drop-in",
+          "why": "Python 3.11+ stdlib TOML 1.0 reader with zero external dependencies."
+        },
+        {
+          "name": "tomlkit",
+          "stdlib": false,
+          "difficulty": "guided-codemod",
+          "why": "Style-preserving TOML 1.0 reader and writer."
+        }
+      ],
+      "api_mapping": [
+        {"before": "import toml", "after": "import tomllib"},
+        {"before": "toml.loads(text)", "after": "tomllib.loads(text)"}
+      ],
+      "caveats": ["tomllib is read-only and requires binary mode ('rb') for tomllib.load(fp)."]
+    },
+    "pkg-resources": {
+      "status": "deprecated",
+      "base_risk": 80,
+      "reason": "Deprecated in setuptools; slow import time (~100ms+ penalty on startup).",
+      "import_names": ["pkg_resources"],
+      "alternatives": [
+        {
+          "name": "importlib.metadata",
+          "stdlib": true,
+          "difficulty": "guided-codemod",
+          "why": "Fast stdlib replacement for package versions and entry points."
+        }
+      ],
+      "api_mapping": [
+        {"before": "pkg_resources.get_distribution('foo').version", "after": "importlib.metadata.version('foo')"}
+      ],
+      "caveats": ["Use importlib.resources for package data files instead of pkg_resources.resource_filename."]
+    },
+    "imp": {
+      "status": "removed-in-3.12",
+      "stdlib_deprecated": true,
+      "base_risk": 95,
+      "reason": "Removed in Python 3.12.",
+      "import_names": ["imp"],
+      "alternatives": [
+        {
+          "name": "importlib",
+          "stdlib": true,
+          "difficulty": "manual-refactor",
+          "why": "Official modern import machinery in Python stdlib."
+        }
+      ],
+      "api_mapping": [
+        {"before": "imp.reload(mod)", "after": "importlib.reload(mod)"}
+      ],
+      "caveats": []
+    },
+    "distutils": {
+      "status": "removed-in-3.12",
+      "stdlib_deprecated": true,
+      "base_risk": 95,
+      "reason": "Removed in Python 3.12.",
+      "import_names": ["distutils"],
+      "alternatives": [
+        {
+          "name": "packaging",
+          "stdlib": false,
+          "difficulty": "guided-codemod",
+          "why": "Standard version parsing (packaging.version.Version) and specifiers."
+        },
+        {
+          "name": "shutil",
+          "stdlib": true,
+          "difficulty": "drop-in",
+          "why": "Replaces distutils.spawn.find_executable with shutil.which."
+        }
+      ],
+      "api_mapping": [
+        {"before": "distutils.version.LooseVersion(v)", "after": "packaging.version.Version(v)"},
+        {"before": "distutils.spawn.find_executable(x)", "after": "shutil.which(x)"}
+      ],
+      "caveats": []
+    }
+  },
+  "javascript": {
+    "moment": {
+      "status": "maintenance-mode",
+      "base_risk": 88,
+      "reason": "Officially in maintenance mode since 2020; mutable API and ~70KB minified+gzipped bundle with locales.",
+      "import_names": ["moment"],
+      "alternatives": [
+        {
+          "name": "dayjs",
+          "stdlib": false,
+          "difficulty": "drop-in",
+          "why": "2KB immutable library with a nearly identical Moment-compatible API."
+        },
+        {
+          "name": "luxon",
+          "stdlib": false,
+          "difficulty": "guided-codemod",
+          "why": "Immutable Intl-powered date library with first-class timezone support."
+        }
+      ],
+      "api_mapping": [
+        {"before": "import moment from 'moment'", "after": "import dayjs from 'dayjs'"},
+        {"before": "moment().format('YYYY-MM-DD')", "after": "dayjs().format('YYYY-MM-DD')"}
+      ],
+      "caveats": ["dayjs is immutable; reassign results of .add() and .subtract()."]
+    },
+    "request": {
+      "status": "deprecated",
+      "base_risk": 98,
+      "reason": "Officially deprecated since February 2020 with known transitive CVEs.",
+      "import_names": ["request"],
+      "alternatives": [
+        {
+          "name": "fetch",
+          "stdlib": true,
+          "difficulty": "guided-codemod",
+          "why": "Built into Node 18+ and browsers with zero external packages."
+        },
+        {
+          "name": "undici",
+          "stdlib": false,
+          "difficulty": "guided-codemod",
+          "why": "High-performance official Node.js HTTP/1.1 client."
+        }
+      ],
+      "api_mapping": [
+        {"before": "request(url, (err, res, body) => ...)", "after": "const res = await fetch(url); const body = await res.text();"}
+      ],
+      "caveats": ["fetch does not reject on HTTP 4xx/5xx; check res.ok explicitly."]
+    },
+    "node-fetch": {
+      "status": "redundant-in-node18",
+      "base_risk": 62,
+      "reason": "Node.js 18+ ships global fetch powered by Undici.",
+      "import_names": ["node-fetch"],
+      "alternatives": [
+        {
+          "name": "fetch",
+          "stdlib": true,
+          "difficulty": "drop-in",
+          "why": "Zero-dependency built-in global fetch in Node 18+."
+        }
+      ],
+      "api_mapping": [
+        {"before": "import fetch from 'node-fetch'", "after": "// Remove import; use global fetch"}
+      ],
+      "caveats": ["Ensure Node engine requirement is >=18.0.0."]
+    },
+    "tslint": {
+      "status": "deprecated",
+      "base_risk": 95,
+      "reason": "Deprecated since 2019 in favor of typescript-eslint.",
+      "import_names": ["tslint"],
+      "alternatives": [
+        {
+          "name": "eslint",
+          "stdlib": false,
+          "difficulty": "manual-refactor",
+          "why": "Unified JS/TS linting via @typescript-eslint or Biome."
+        }
+      ],
+      "api_mapping": [],
+      "caveats": []
+    },
+    "uuid": {
+      "status": "often-redundant",
+      "base_risk": 42,
+      "reason": "For v4 UUIDs, Node 14.17+ and modern browsers provide native crypto.randomUUID().",
+      "import_names": ["uuid"],
+      "alternatives": [
+        {
+          "name": "crypto.randomUUID",
+          "stdlib": true,
+          "difficulty": "drop-in",
+          "why": "Zero-dependency native cryptographic UUID v4 generator."
+        }
+      ],
+      "api_mapping": [
+        {"before": "import { v4 as uuidv4 } from 'uuid'; uuidv4()", "after": "crypto.randomUUID()"}
+      ],
+      "caveats": ["Keep uuid if you rely on v1, v3, v5, or v7 UUIDs."]
+    },
+    "lodash": {
+      "status": "heavy-bundle",
+      "base_risk": 52,
+      "reason": "CommonJS default build adds significant bundle weight; most helpers are now native ES2023+ or smaller ESM utilities.",
+      "import_names": ["lodash"],
+      "alternatives": [
+        {
+          "name": "es-toolkit",
+          "stdlib": false,
+          "difficulty": "guided-codemod",
+          "why": "Modern tree-shakeable TypeScript utility library with much smaller bundle footprint."
+        }
+      ],
+      "api_mapping": [
+        {"before": "_.chunk(arr, 2)", "after": "import { chunk } from 'es-toolkit'; chunk(arr, 2)"}
+      ],
+      "caveats": []
+    }
+  }
+}

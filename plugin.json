@@ -1,0 +1,12 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "dependency-divorce",
+  "version": "1.0.0",
+  "description": "Your dependencies moved on. So should you. Audit outdated and abandoned libraries, research better alternatives, migrate safely without breaking tests, and benchmark before vs after.",
+  "author": {
+    "name": "Himanshu Tripathi"
+  },
+  "repository": "https://github.com/himanshu5trpth/dependency-divorce",
+  "license": "MIT",
+  "homepage": "https://github.com/himanshu5trpth/dependency-divorce"
+}
